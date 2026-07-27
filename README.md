@@ -169,7 +169,7 @@ The seeders generate sample:
 - Customers
 - Employees
 - Sales
-- Transactions
+- Sale Items (Transaction Records)
 
 ---
 
