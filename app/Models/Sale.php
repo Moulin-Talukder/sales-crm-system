@@ -26,7 +26,7 @@ class Sale extends Model
         return $this->belongsTo(Employee::class);
     }
 
-    public function items()
+    public function saleItems()
     {
         return $this->hasMany(SaleItem::class);
     }

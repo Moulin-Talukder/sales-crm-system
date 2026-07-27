@@ -2,64 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreSaleRequest;
+use App\Models\Customer;
+use App\Models\Product;
 use App\Models\Sale;
-use Illuminate\Http\Request;
+use App\Services\SaleService;
 
 class SaleController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(
+        private SaleService $saleService
+    ) {}
+
     public function index()
     {
-        //
+        $sales = Sale::with('customer')
+            ->latest()
+            ->paginate(10);
+
+        return view('sales.index', compact('sales'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $customers = Customer::orderBy('name')->get();
+
+        $products = Product::where('stock_quantity', '>', 0)
+            ->orderBy('name')
+            ->get();
+
+        return view('sales.create', compact('customers', 'products'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreSaleRequest $request)
     {
-        //
+        $this->saleService->createSale($request->validated());
+
+        return redirect()
+            ->route('sales.index')
+            ->with('success', 'Sale completed successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Sale $sale)
     {
-        //
-    }
+        $sale->load('customer', 'saleItems.product');
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Sale $sale)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Sale $sale)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Sale $sale)
-    {
-        //
+        return view('sales.show', compact('sale'));
     }
 }
